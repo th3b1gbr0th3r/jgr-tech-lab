@@ -6,7 +6,7 @@
   <title>Proyecto Aegis (Parte 1): Trivy Operator + IA para parchear CVEs en Kubernetes · JGR Tech Lab</title>
   <meta name="description" content="La IA ha disparado el ritmo de nuevos CVEs. Parte 1 del Proyecto Aegis: cómo usar la propia IA en defensa para automatizar la detección y corrección de vulnerabilidades en producción con visibilidad real y revisión humana.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Proyecto Aegis (Parte 1): remediación de CVEs en Kubernetes con Trivy Operator e IA">
+  <meta property="og:title" content="Proyecto Aegis (Parte 1): parcheo automático de CVEs en Kubernetes con Trivy Operator e IA">
   <meta property="og:description" content="La IA ha disparado el ritmo de nuevos CVEs: así ponemos la propia IA en defensa para automatizar la detección y corrección de vulnerabilidades en producción con visibilidad real y revisión humana.">
   <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/aegis-parte-1-trivy-ia.html">
   <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/aegis-parte-1-og.png">
@@ -34,7 +34,7 @@
   <main class="wrap article">
     <section class="hero">
       <span class="kicker">Serie Proyecto Aegis · Parte 1 / Trivy Operator · <a href="aegis-parte-1-trivy-ia-en.html">Read in English</a></span>
-      <h1>Remediación de <span>CVEs</span> en Kubernetes asistida por IA</h1>
+      <h1>Parcheo automático de <span>CVEs</span> en Kubernetes con IA</h1>
       <p class="lead">
         La IA ha disparado la velocidad a la que escribimos código y también el ritmo al que aparecen nuevos CVEs.
         No podemos seguir gestionando esa escala a mano: tenemos que usar la propia IA en defensa para automatizar la
@@ -119,7 +119,7 @@
           </tr>
           <tr>
             <td>Cambio incompatible, refactor menor o PR de Dependabot que rompe CI</td>
-            <td><strong>Modelo de código (remediación)</strong></td>
+            <td><strong>Modelo de código (parcheo)</strong></td>
             <td>Aplica el parche, ejecuta la suite de tests y entrega un diff verificable.</td>
           </tr>
           <tr>
@@ -176,7 +176,7 @@
       <div class="box">
         <h3>Control de presupuestos y topes</h3>
         <p>
-          Tope de turnos, límite mensual de remediaciones, caché de contexto y rechazo automático de diffs que intenten tocar
+          Tope de turnos, límite mensual de parches, caché de contexto y rechazo automático de diffs que intenten tocar
           workflows de CI (<code>.github/</code>).
         </p>
       </div>

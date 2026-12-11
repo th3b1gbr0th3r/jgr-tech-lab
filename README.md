@@ -7,4 +7,4 @@ Web estática personal de **Jordi González** para documentar arquitecturas real
 
 ## Artículos publicados
 
-1. **Proyecto Aegis (Parte 1):** `articulos/aegis-parte-1-trivy-ia.html` — Remediación de CVEs en Kubernetes con Trivy Operator, Grafana, GitHub Actions, OIDC e IA bajo control humano.
+1. **Proyecto Aegis (Parte 1):** `articulos/aegis-parte-1-trivy-ia.html` — Parcheo automático de CVEs en Kubernetes con Trivy Operator, Grafana, GitHub Actions, OIDC e IA bajo control humano.

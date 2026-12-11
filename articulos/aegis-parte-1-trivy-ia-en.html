@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project Aegis (Part 1): Trivy Operator + AI for Kubernetes CVE Remediation · JGR Tech Lab</title>
-  <meta name="description" content="AI has accelerated the pace of new CVEs. Project Aegis Part 1: how to put AI on defense to automate vulnerability detection and remediation in Kubernetes with real visibility and human review.">
+  <title>Project Aegis (Part 1): Automated Kubernetes CVE Patching with Trivy Operator &amp; AI · JGR Tech Lab</title>
+  <meta name="description" content="AI has accelerated the pace of new CVEs. Project Aegis Part 1: how to put AI on defense to automate CVE detection and patching in Kubernetes with real visibility and human review.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Project Aegis (Part 1): AI-Assisted CVE Remediation in Kubernetes">
-  <meta property="og:description" content="AI has accelerated both code delivery and CVE discovery: here is how we put AI on defense to automate production vulnerability remediation with real visibility and human review.">
+  <meta property="og:title" content="Project Aegis (Part 1): Automated CVE Patching in Kubernetes with AI">
+  <meta property="og:description" content="AI has accelerated both code delivery and CVE discovery: here is how we put AI on defense to automate production CVE patching with real visibility and human review.">
   <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/aegis-parte-1-trivy-ia-en.html">
   <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/aegis-parte-1-og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,11 +34,11 @@
   <main class="wrap article">
     <section class="hero">
       <span class="kicker">Project Aegis Series · Part 1 / Trivy Operator · <a href="aegis-parte-1-trivy-ia.html">Leer en Español</a></span>
-      <h1>AI-Assisted <span>CVE</span> Remediation in Kubernetes</h1>
+      <h1>Automated <span>CVE</span> Patching in Kubernetes with AI</h1>
       <p class="lead">
         AI has accelerated both the speed at which we ship code and the pace at which new CVEs appear.
         We can no longer manage that scale manually: we need to put AI on defense to automate vulnerability
-        detection and remediation in production, always with real visibility and under human review.
+        detection and patching in production, always with real visibility and under human review.
       </p>
       <div class="meta-row">
         <span>By Jordi González</span>
@@ -118,7 +118,7 @@
           </tr>
           <tr>
             <td>Breaking upgrade, small refactor, or Dependabot PR failing CI</td>
-            <td><strong>Code model (remediation)</strong></td>
+            <td><strong>Code model (patching)</strong></td>
             <td>Applies the patch, runs the test suite, and produces a verifiable diff.</td>
           </tr>
           <tr>
@@ -175,7 +175,7 @@
       <div class="box">
         <h3>Hard budgets &amp; guardrails</h3>
         <p>
-          Turn caps, monthly remediation limits, prompt caching, and automatic rejection of any diff touching
+          Turn caps, monthly patch limits, prompt caching, and automatic rejection of any diff touching
           CI workflows (<code>.github/</code>).
         </p>
       </div>
