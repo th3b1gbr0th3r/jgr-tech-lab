@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Aegis (Part 1): Trivy Operator + AI for Kubernetes CVE Remediation · JGR Tech Lab</title>
+  <meta name="description" content="AI has accelerated the pace of new CVEs. Project Aegis Part 1: how to put AI on defense to automate vulnerability detection and remediation in Kubernetes with real visibility and human review.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Project Aegis (Part 1): AI-Assisted CVE Remediation in Kubernetes">
+  <meta property="og:description" content="AI has accelerated both code delivery and CVE discovery: here is how we put AI on defense to automate production vulnerability remediation with real visibility and human review.">
+  <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/aegis-parte-1-trivy-ia-en.html">
+  <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/aegis-parte-1-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">JGR</span>
+        <span>Tech Lab</span>
+      </a>
+      <nav class="nav">
+        <a href="../">Home</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#part-1">Part 1: Trivy</a>
+        <a href="#security">Security</a>
+        <a href="aegis-parte-1-trivy-ia.html" title="Leer en español">ES</a>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <section class="hero">
+      <span class="kicker">Project Aegis Series · Part 1 / Trivy Operator · <a href="aegis-parte-1-trivy-ia.html">Leer en Español</a></span>
+      <h1>AI-Assisted <span>CVE</span> Remediation in Kubernetes</h1>
+      <p class="lead">
+        AI has accelerated both the speed at which we ship code and the pace at which new CVEs appear.
+        We can no longer manage that scale manually: we need to put AI on defense to automate vulnerability
+        detection and remediation in production, always with real visibility and under human review.
+      </p>
+      <div class="meta-row">
+        <span>By Jordi González</span>
+        <span>·</span>
+        <span>Dec 11, 2026</span>
+        <span>·</span>
+        <span>5 min read</span>
+      </div>
+    </section>
+
+    <figure class="figure">
+      <video controls playsinline preload="metadata" poster="../assets/aegis-part1-poster-en.jpg">
+        <source src="../assets/aegis-part1-cluster-en.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. You can open it directly at
+        <a href="../assets/aegis-part1-cluster-en.mp4">aegis-part1-cluster-en.mp4</a>.
+      </video>
+      <figcaption>Narrated walkthrough (1:50): how a live Kubernetes pod becomes vulnerable in runtime and how Project Aegis detects the threat, builds a tested Pull Request under Zero-Trust isolation, and confirms CVE = 0 after GitOps rollout.</figcaption>
+    </figure>
+
+    <h2>1. The real problem: runtime vulnerability drift</h2>
+    <p>
+      In most engineering teams, CI pipelines already block known vulnerabilities <strong>before</strong> building
+      and publishing a container image. The real problem starts afterward: once deployed in Kubernetes, that image
+      sits untouched while new CVEs are disclosed every week in base OS packages and application libraries.
+    </p>
+    <p>
+      We call that <strong>runtime drift</strong>. Triaging that drift manually, checking whether a CVE is actually
+      reachable from application code, fixing breaking dependency upgrades, or documenting justified exceptions burns
+      hours that Platform and Development teams need to evolve the product.
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong>Inspired by GitHub Code Security, extended end-to-end into runtime:</strong> tools like
+        <em>GitHub Code Security / Copilot Autofix</em> set the benchmark inside the repository (detecting code issues
+        and opening AI-assisted Pull Requests). <strong>Project Aegis</strong> takes that same philosophy and closes the
+        gap in <strong>Kubernetes runtime</strong> — from OS and library CVEs inside live pods all the way to confirming
+        the threat is gone after GitOps deployment — using the tools we already run and with zero per-seat add-on licenses.
+      </p>
+    </div>
+
+    <h2 id="architecture">2. Project Aegis goal (end-to-end architecture with tools we already run)</h2>
+    <p>
+      Instead of introducing a heavy monolithic vendor platform, <strong>Aegis</strong> cleanly connects standard
+      building blocks already present in modern engineering stacks: <strong>Kubernetes</strong>, <strong>Trivy Operator</strong>,
+      <strong>Prometheus + Grafana</strong>, <strong>GitHub Actions</strong>, <strong>Dependabot</strong>, and a cloud AI model.
+    </p>
+    <p>
+      The guiding rule is simple: <strong>never use AI for everything</strong>. AI is reserved exclusively for the work
+      that genuinely costs engineers hours.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Finding type</th>
+            <th>Handled by</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Finding already seen yesterday (same repo, package, version, CVE)</td>
+            <td><strong>Deterministic deduplication (no AI)</strong></td>
+            <td>Zero AI calls when nothing genuinely new appeared.</td>
+          </tr>
+          <tr>
+            <td>Clean base image or library version bump</td>
+            <td><strong>Dependabot / Renovate</strong></td>
+            <td>Free, mechanical automation; AI adds no value here.</td>
+          </tr>
+          <tr>
+            <td>Prioritize and check whether a CVE is reachable in code</td>
+            <td><strong>Fast model (triage)</strong></td>
+            <td>Single consolidated call per repository, minimal cost.</td>
+          </tr>
+          <tr>
+            <td>Breaking upgrade, small refactor, or Dependabot PR failing CI</td>
+            <td><strong>Code model (remediation)</strong></td>
+            <td>Applies the patch, runs the test suite, and produces a verifiable diff.</td>
+          </tr>
+          <tr>
+            <td>No upstream fix available or false positive</td>
+            <td><strong>AI + human review</strong></td>
+            <td>Documents a justified exception with full traceability and review date.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout blue">
+      <p>
+        <strong>Why a daily scan is enough:</strong> although CVEs are disclosed continuously, vulnerability databases
+        refresh roughly every 6 hours and the real bottleneck is never minute-by-minute detection — it is safely reviewing
+        and promoting fixes. With deduplication, cost scales with <em>brand-new findings</em>, not scan frequency.
+      </p>
+    </div>
+
+    <h2 id="part-1">3. Part 1: starting with Trivy Operator and a real baseline (AI cost = $0)</h2>
+    <p>
+      The most common mistake in AI automation is starting with the prompt before having clean telemetry.
+      In <strong>Part 1</strong> we make zero AI calls: first we build reliable, scoped, and hardened detection
+      inside the development cluster.
+    </p>
+    <ul>
+      <li><strong>Scoped from day one:</strong> deploy <code>Trivy Operator</code> via Helm watching only the <code>dev</code> namespace and only vulnerability reports (<code>CRITICAL</code> and <code>HIGH</code>), with low concurrency and a 24-hour scan cadence so cluster overhead stays negligible.</li>
+      <li><strong>Verified supply chain:</strong> operator images verified with <code>cosign</code> and read-only registry credentials injected securely (e.g., via <code>Vault</code> / <code>ExternalSecret</code>).</li>
+      <li><strong>Strict egress-only networking:</strong> a <code>NetworkPolicy</code> blocking unnecessary east-west traffic and permitting outbound HTTPS (443) strictly to container registries and the Trivy DB. Zero inbound ports into the cluster.</li>
+      <li><strong>Immediate observability:</strong> operator metrics flow into <strong>Prometheus</strong> and <strong>Grafana</strong> to build a <strong>real baseline</strong>: how many workloads carry active CVEs, what real severity looks like, and which app to pick as the first pilot.</li>
+    </ul>
+
+    <h2 id="security">4. Zero-Trust pipeline security (defense against prompt injection)</h2>
+    <p>
+      Once we connect Trivy to GitHub Actions and AI in upcoming parts, security cannot rely on trusting model output.
+      Permissions and identities are strictly isolated:
+    </p>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>No static keys (OIDC)</h3>
+        <p>
+          GitHub Actions authenticates to the cloud provider using federated OIDC scoped to the repository and environment.
+          No long-lived static API keys to rotate or leak.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Two isolated jobs</h3>
+        <p>
+          Job <code>analyze</code> talks to the AI model and runs tests, but has <strong>zero write permissions</strong> on the repo.
+          Job <code>open-pr</code> opens the Pull Request with a minimal GitHub App token, but <strong>never talks to the AI model</strong>.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Hard budgets &amp; guardrails</h3>
+        <p>
+          Turn caps, monthly remediation limits, prompt caching, and automatic rejection of any diff touching
+          CI workflows (<code>.github/</code>).
+        </p>
+      </div>
+      <div class="box">
+        <h3>What Aegis NEVER does</h3>
+        <p>
+          Never deploys to clusters, never pushes to production or GitOps repositories, and never bypasses
+          human review and merge approval.
+        </p>
+      </div>
+    </div>
+
+    <h2>5. Series roadmap</h2>
+    <ol>
+      <li><strong>Part 1 (this article):</strong> goal, Code-to-Runtime architecture, and hardened <strong>Trivy Operator + Grafana</strong> rollout in <code>dev</code> (real baseline, AI cost = $0).</li>
+      <li><strong>Part 2 (coming next):</strong> pushing Trivy <code>VulnerabilityReports</code> to GitHub Actions with zero inbound ports, daily deduplication, and first triage runs.</li>
+      <li><strong>Part 3 (coming next):</strong> first AI-generated, CI-tested Pull Requests on the pilot app, real human review time measurements, and MTTR evolution.</li>
+    </ol>
+
+    <div class="callout green">
+      <p>
+        <strong>The core idea:</strong> AI is not here to replace Platform or Development teams.
+        It is here to eliminate the repetitive noise of daily triage, put us on defense at scale, and help us solve
+        real engineering problems every day.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <h3>How are you handling CVEs in containers already running in production?</h3>
+      <p>
+        I will keep updating this series with real lessons learned from each phase. If you want to share your approach
+        or debate architecture trade-offs, let's connect on LinkedIn.
+      </p>
+      <a class="btn" href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Follow the series on LinkedIn</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>JGR Tech Lab</strong> · <a href="../">Back to index</a> · <a href="aegis-parte-1-trivy-ia.html">Versión en Español</a></div>
+      <div>Zero cookies or trackers · GitHub Pages</div>
+    </div>
+  </footer>
+</body>
+</html>
