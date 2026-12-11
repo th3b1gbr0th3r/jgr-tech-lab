@@ -65,7 +65,18 @@
       excepciones justificadas consume horas que Sistemas y Desarrollo necesitan para evolucionar el producto.
     </p>
 
-    <h2 id="arquitectura">2. Objetivo del Proyecto Aegis (con las herramientas que ya tenemos)</h2>
+    <div class="callout">
+      <p>
+        <strong>Inspirado en GitHub Code Security, llevado al ciclo completo end-to-end:</strong> herramientas como
+        <em>GitHub Code Security / Copilot Autofix</em> han marcado el estándar en el repositorio (detectar vulnerabilidades
+        en código y proponer Pull Requests asistidas por IA). <strong>Aegis</strong> toma esa misma filosofía y cierra el hueco
+        que queda en <strong>runtime dentro de Kubernetes</strong> —desde los CVEs del sistema base y librerías de los pods en
+        ejecución hasta la confirmación de que la amenaza ha desaparecido tras el despliegue GitOps—, usando las herramientas que
+        ya tenemos y sin licencias por desarrollador.
+      </p>
+    </div>
+
+    <h2 id="arquitectura">2. Objetivo del Proyecto Aegis (arquitectura end-to-end con lo que ya tenemos)</h2>
     <p>
       En lugar de introducir una plataforma comercial monolítica, el objetivo de <strong>Aegis</strong> es conectar de forma limpia
       piezas que ya forman parte del día a día de cualquier equipo moderno: <strong>Kubernetes</strong>, <strong>Trivy Operator</strong>,
