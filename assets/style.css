@@ -210,6 +210,16 @@ h1, h2, h3 {
   display: block;
   margin: 0 auto;
 }
+.figure video {
+  max-width: 100%;
+  width: 540px;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  margin: 0 auto;
+  background: #060a14;
+  border: 1px solid var(--border-hi);
+}
 .figure figcaption {
   margin-top: 10px;
   font-size: 13px;

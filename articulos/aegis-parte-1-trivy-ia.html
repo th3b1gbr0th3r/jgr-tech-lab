@@ -49,8 +49,12 @@
     </section>
 
     <figure class="figure">
-      <img src="../assets/aegis-parte-1-trivy-ia.gif" alt="Arquitectura Code-to-Runtime del Proyecto Aegis en 5 fases: Trivy Operator en Kubernetes, deduplicación y Dependabot, triaje y parche aislado con OIDC, Pull Request revisada por personas y confirmación GitOps.">
-      <figcaption>Flujo completo Code-to-Runtime de Aegis. En esta Parte 1 arrancamos por la Fase 01: visibilidad real y acotada con Trivy Operator + Grafana.</figcaption>
+      <video controls playsinline preload="metadata" poster="../assets/aegis-parte-1-poster.jpg">
+        <source src="../assets/aegis-parte-1-cluster-animado.mp4" type="video/mp4">
+        Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
+        <a href="../assets/aegis-parte-1-cluster-animado.mp4">aegis-parte-1-cluster-animado.mp4</a>.
+      </video>
+      <figcaption>Animación narrada (1:35): cómo un pod queda infectado en runtime en Kubernetes y cómo Aegis detecta la amenaza, prepara la Pull Request con IA bajo aislamiento Zero-Trust y confirma su curación tras el despliegue GitOps.</figcaption>
     </figure>
 
     <h2>1. El problema real: la deriva de vulnerabilidades en runtime</h2>
