@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JGR Tech Lab · Arquitecturas reales, DevSecOps e IA aplicada</title>
+  <meta name="description" content="Laboratorio técnico personal de Jordi González: arquitecturas DevSecOps en producción, Kubernetes, automatización y casos reales de IA bajo control humano.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JGR Tech Lab · Arquitecturas reales, DevSecOps e IA aplicada">
+  <meta property="og:description" content="Casos prácticos de ingeniería, Kubernetes, DevSecOps e IA aplicada para resolver problemas reales con control humano.">
+  <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/">
+  <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/aegis-parte-1-og.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark">JGR</span>
+        <span>Tech Lab</span>
+      </a>
+      <nav class="nav">
+        <a href="#articulos">Artículos</a>
+        <a href="#principios">Principios</a>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="kicker">Laboratorio técnico personal · Sin cookies ni rastreadores</span>
+      <h1>Arquitecturas reales, <span>DevSecOps</span> e IA aplicada.</h1>
+      <p class="lead">
+        Soy Jordi González. Aquí documento paso a paso arquitecturas que diseño y pruebo en entornos reales:
+        Kubernetes, seguridad en el ciclo de vida, automatización GitOps e inteligencia artificial usada para ayudar
+        a los equipos a resolver problemas concretos y trabajar mejor cada día.
+      </p>
+      <div class="meta-row">
+        <span>Sin humo comercial</span>
+        <span>·</span>
+        <span>Control humano en lo crítico</span>
+        <span>·</span>
+        <span>Ejemplos verificables</span>
+      </div>
+    </section>
+
+    <section id="articulos">
+      <div class="section-title">Publicaciones y series técnicas</div>
+      <div class="cards">
+        <a class="card" href="articulos/aegis-parte-1-trivy-ia.html">
+          <div class="card-top">
+            <span class="tag amber">SERIE PROYECTO AEGIS · PARTE 1</span>
+            <span class="date">2026-12-11</span>
+          </div>
+          <h2>Proyecto Aegis (Parte 1): remediación de CVEs en Kubernetes con Trivy Operator e IA</h2>
+          <p>
+            Cómo conectar las herramientas que ya tenemos (Kubernetes, Trivy Operator, Prometheus/Grafana, GitHub Actions,
+            Dependabot e IA con OIDC y dos jobs aislados) para atajar la deriva de vulnerabilidades en runtime sin autodeploy
+            y siempre con revisión humana. Empezamos por visibilidad real con Trivy Operator.
+          </p>
+          <div class="pills">
+            <span class="pill">Kubernetes</span>
+            <span class="pill">Trivy Operator</span>
+            <span class="pill">DevSecOps</span>
+            <span class="pill">OIDC Zero-Trust</span>
+            <span class="pill">Claude</span>
+          </div>
+        </a>
+
+        <a class="card" href="https://es.linkedin.com/posts/jordi-gonzalez-roig-20236134_de-un-correo-a-producci%C3%B3n-con-5-agentes-de-activity-7536859980960952320-kBm2" target="_blank" rel="noopener">
+          <div class="card-top">
+            <span class="tag green">CASO REAL · VÍDEO EN LINKEDIN</span>
+            <span class="date">2026-12-10</span>
+          </div>
+          <h2>De un correo a producción con 5 agentes de IA (caso real DBM Real Invest)</h2>
+          <p>
+            Cómo ayudé a un amigo CTO a evolucionar su web pública y su CRM propio con un flujo de cinco agentes especializados
+            con mínimo privilegio, CI/CD en GitHub Actions, backup obligatorio antes de desplegar y vuelta atrás garantizada.
+          </p>
+          <div class="pills">
+            <span class="pill">GitOps</span>
+            <span class="pill">Claude Code</span>
+            <span class="pill">CI/CD</span>
+            <span class="pill">Mínimo privilegio</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="principios">
+      <div class="section-title">Cómo enfoco cada arquitectura</div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Herramientas que ya tenemos</h3>
+          <p>Antes de añadir plataformas complejas, conectar bien Kubernetes, GitHub Actions, observabilidad y automatización estándar.</p>
+        </div>
+        <div class="box">
+          <h3>Seguridad desde el diseño</h3>
+          <p>Identidades federadas sin claves estáticas, mínimo privilegio, redes solo de salida y aislamiento entre análisis y escritura.</p>
+        </div>
+        <div class="box">
+          <h3>IA donde realmente aporta</h3>
+          <p>No usar modelos para tareas mecánicas que ya resuelven Dependabot o reglas deterministas; reservar la IA para lo que consume horas.</p>
+        </div>
+        <div class="box">
+          <h3>Personas al mando</h3>
+          <p>La IA acelera el triaje y prepara propuestas probadas, pero las decisiones en producción siguen siendo siempre humanas.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>JGR Tech Lab</strong> · Jordi González · Web estática sin cookies ni rastreadores.</div>
+      <div>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Perfil en LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
