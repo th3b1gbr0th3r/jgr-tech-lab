@@ -220,6 +220,10 @@ h1, h2, h3 {
   background: #060a14;
   border: 1px solid var(--border-hi);
 }
+.figure.wide video,
+.figure.wide img {
+  width: 100%;
+}
 .figure figcaption {
   margin-top: 10px;
   font-size: 13px;

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CI/CD GitOps con 7 agentes de IA: del commit al pod en Kubernetes · JGR Tech Lab</title>
+  <meta name="description" content="Cómo operamos varios clústeres Kubernetes RKE2 con 7 agentes especializados en Claude Code, GitHub Actions, Helm, ArgoCD y Vault: la IA propone, la persona aprueba y GitOps ejecuta.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="CI/CD GitOps con 7 agentes de IA: del commit al pod en Kubernetes">
+  <meta property="og:description" content="Tenemos 7 agentes de IA en Sistemas y ninguno puede tocar producción por su cuenta. El flujo paso a paso en 10 etapas: GitHub, GHCR, Helm, Repo GitOps, ArgoCD, Vault, Zabbix y Velero.">
+  <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/cicd-gitops-agentes-ia.html">
+  <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/cicd-gitops-ia-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">JGR</span>
+        <span>Tech Lab</span>
+      </a>
+      <nav class="nav">
+        <a href="../">Inicio</a>
+        <a href="#agentes">7 Agentes</a>
+        <a href="#flujo">Flujo F1–F10</a>
+        <a href="#seguridad">Seguridad</a>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <section class="hero">
+      <span class="kicker">Serie Sistemas con IA · Parte 1 de 2 · CI/CD GitOps</span>
+      <h1>CI/CD <span>GitOps</span> con 7 agentes de IA: del commit al pod en producción</h1>
+      <p class="lead">
+        Tenemos 7 agentes de IA en Sistemas y ninguno puede tocar producción por su cuenta.
+        En esta Parte 1 documento paso a paso cómo combinamos Claude Code, GitHub Actions, Helm,
+        ArgoCD, Vault, Zabbix y Velero para desplegar en Kubernetes RKE2 con trazabilidad completa y control humano.
+      </p>
+      <div class="meta-row">
+        <span>Por Jordi González</span>
+        <span>·</span>
+        <span>13 dic 2026</span>
+        <span>·</span>
+        <span>Lectura: 5 min</span>
+      </div>
+    </section>
+
+    <figure class="figure wide">
+      <video controls playsinline preload="metadata" poster="../assets/cicd-gitops-ia-portada.png">
+        <source src="../assets/cicd-gitops-ia-viaje-pod.mp4" type="video/mp4">
+        Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
+        <a href="../assets/cicd-gitops-ia-viaje-pod.mp4">cicd-gitops-ia-viaje-pod.mp4</a>.
+      </video>
+      <figcaption>Animación (31 s, 1080p): el viaje completo de un contenedor en 10 pasos — del commit en GitHub al pod corriendo en RKE2 con secretos desde Vault, vigilancia y memoria viva en Git.</figcaption>
+    </figure>
+
+    <h2>1. El problema real: desplegar rápido con un equipo pequeño sin perder el control</h2>
+    <p>
+      Operar varios clústeres <strong>Kubernetes RKE2</strong> (entornos on-prem de desarrollo y producción, más un clúster en la nube)
+      con un equipo pequeño de Sistemas plantea siempre la misma tensión: cómo dar de alta y evolucionar aplicaciones
+      con velocidad, manteniendo homogeneidad, auditoría y cero secretos filtrados.
+    </p>
+    <p>
+      La tentación fácil al introducir inteligencia artificial es darle acceso amplio a un chat para que «resuelva cosas».
+      Nosotros hicimos exactamente lo contrario: organizar la IA como un <strong>equipo de agentes especializados</strong> con roles
+      acotados, reglas claras, memoria compartida y una línea roja innegociable: <strong>la persona decide, aprueba y sube</strong>.
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong>Principio rector:</strong> la IA propone, genera y diagnostica; la persona aprueba, ejecuta y sube;
+        GitOps reconcilia el clúster. Todo queda en Git, con trazabilidad y con lo aprendido guardado para la próxima vez.
+      </p>
+    </div>
+
+    <h2 id="agentes">2. Cómo organizamos los 7 agentes de IA en Claude Code</h2>
+    <p>
+      La <strong>conversación principal de Claude Code</strong> actúa como coordinadora: recibe la petición de la persona,
+      identifica el ámbito y delega en el agente correspondiente. Si una tarea toca dos áreas, delega en ambas y consolida
+      el resultado. Los agentes <strong>no se llaman entre sí</strong>, de modo que toda la cadena es explícita y auditable.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Agente</th>
+            <th>Ámbito</th>
+            <th>Qué genera la IA</th>
+            <th>Dónde decide la persona</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>infra-devops</code></td>
+            <td>Aplicaciones, altas y CI/CD</td>
+            <td>Chart Helm desde plantilla común «seed»; diagnóstico de <em>Out of Sync</em> / <em>Degraded</em>.</td>
+            <td>Revisa el chart y lo sube por PR al repo GitOps.</td>
+          </tr>
+          <tr>
+            <td><code>infra-sysops</code></td>
+            <td>Plataforma Kubernetes (ArgoCD, Vault, Velero, red)</td>
+            <td>Diagnósticos y propuestas de cambio con <em>dry-run</em>.</td>
+            <td>Aprueba y aplica; el agente verifica después en solo lectura.</td>
+          </tr>
+          <tr>
+            <td><code>infra-linux</code></td>
+            <td>Servidores Linux, AWX y nodos del clúster</td>
+            <td>Playbooks Ansible reutilizables, guías y diagnósticos.</td>
+            <td>Revisa el <em>Check</em> y autoriza el <em>Run</em> (Parte 2).</td>
+          </tr>
+          <tr>
+            <td><code>infra-pg</code></td>
+            <td>Bases de datos PostgreSQL</td>
+            <td>SQL de alta (roles y permisos) listo para revisar; no lo ejecuta.</td>
+            <td>Revisa y ejecuta el SQL en el servidor.</td>
+          </tr>
+          <tr>
+            <td><code>infra-storage</code></td>
+            <td>Almacenamiento, copias y capacidad</td>
+            <td>Análisis de capacidad e impacto en volúmenes y respaldos.</td>
+            <td>Decide y ejecuta el cambio.</td>
+          </tr>
+          <tr>
+            <td><code>infra-cyber</code></td>
+            <td>Seguridad del entorno de trabajo de la IA</td>
+            <td>Revisión de accesos, credenciales y cambios sensibles.</td>
+            <td>Decide si se acepta cada cambio o riesgo.</td>
+          </tr>
+          <tr>
+            <td><code>infra-pmo</code></td>
+            <td>Proyectos, tablero y documentación</td>
+            <td>Opciones con recomendación y documentación estructurada.</td>
+            <td>Toma la decisión y publica.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Este equipo se apoya hoy en <strong>12 skills</strong> (procedimientos encadenados y repetibles como el alta de aplicaciones
+      desde plantilla, atención a alarmas o gestión de nodos) y <strong>más de 200 lecciones aprendidas</strong> guardadas en el
+      repositorio: cada incidencia resuelta se cosecha para que los agentes la consulten antes de volver a actuar.
+    </p>
+
+    <h2 id="flujo">3. El viaje de un pod paso a paso (F1 a F10)</h2>
+    <p>
+      Para que cualquier aplicación siga el mismo estándar —repetible, auditable y reversible—, el recorrido completo
+      desde el código fuente hasta el pod vigilado en producción se divide en <strong>10 pasos</strong> donde queda claro en
+      todo momento quién actúa:
+    </p>
+
+    <figure class="figure wide">
+      <img src="../assets/cicd-gitops-ia-portada.png" alt="Mapa de arquitectura CI/CD GitOps con IA numerado del paso 1 al 10">
+      <figcaption>Mapa completo de la arquitectura CI/CD GitOps (pasos 1 a 10) con código de color por actor: morado (IA propone), ámbar (Persona decide) y verde (Automático).</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Paso</th>
+            <th>Qué ocurre</th>
+            <th>Herramienta</th>
+            <th>Quién actúa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>Desarrollo sube el código fuente y el <code>Dockerfile</code> al repositorio de la aplicación.</td>
+            <td>GitHub</td>
+            <td><strong>Persona</strong></td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>Cada cambio compila, pasa los tests automáticos y construye la imagen del contenedor.</td>
+            <td>GitHub Actions</td>
+            <td>Automático</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>La imagen queda versionada con su etiqueta inmutable, lista para desplegarse.</td>
+            <td>GHCR</td>
+            <td>Automático</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><code>infra-devops</code> genera el <strong>chart Helm</strong> desde la plantilla común «seed», con valores por entorno y referencias a secretos, nunca sus valores reales.</td>
+            <td>Claude Code + Helm</td>
+            <td><strong>IA propone</strong></td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td>Sistemas revisa el chart y abre la <em>pull request</em>. Controles automáticos vigilan que no viaje ningún secreto.</td>
+            <td>Git (PR)</td>
+            <td><strong>Persona</strong></td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td>El repositorio GitOps describe el estado deseado. Para la IA es estrictamente de <strong>solo lectura</strong>: siempre sube una persona.</td>
+            <td>Repo GitOps</td>
+            <td>Automático</td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td>ArgoCD detecta el cambio en Git y sincroniza el clúster hasta igualar el estado deseado.</td>
+            <td>ArgoCD</td>
+            <td>Automático</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td>El pod arranca en RKE2 (on-prem o nube) y <strong>External Secrets</strong> le entrega las claves desde <strong>Vault</strong>: nunca pasan por Git ni por la IA.</td>
+            <td>RKE2 + Vault + ESO</td>
+            <td>Automático</td>
+          </tr>
+          <tr>
+            <td><strong>9</strong></td>
+            <td><strong>Zabbix</strong> vigila nodos y aplicaciones; <strong>Velero</strong> realiza copias programadas. Si algo se degrada, los agentes diagnostican en solo lectura y proponen la solución.</td>
+            <td>Zabbix + Velero + IA</td>
+            <td><strong>IA propone</strong></td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td>La persona valida con <em>dry-run</em>, aplica la solución y la lección queda guardada en Git para la próxima vez.</td>
+            <td>Persona + Memoria Git</td>
+            <td><strong>Persona</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="seguridad">4. Controles de diseño: lo que la IA nunca hace</h2>
+    <p>
+      La seguridad de este flujo no depende de confiar en que el modelo «se porte bien», sino de cómo están separados
+      los permisos y las puertas de control:
+    </p>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>GitOps en solo lectura para la IA</h3>
+        <p>
+          La IA puede leer estado, generar charts desde la plantilla y proponer diffs, pero no tiene permisos de escritura
+          en los repositorios de despliegue. Todo entra por Pull Request humana.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Secretos fuera de Git y fuera de la IA</h3>
+        <p>
+          Los charts solo contienen referencias simbólicas. <strong>External Secrets Operator</strong> inyecta las credenciales
+          desde <strong>Vault</strong> directamente al pod en ejecución.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Controles automáticos y dry-run</h3>
+        <p>
+          Controles automáticos y una línea base de seguridad vigilan cada cambio, junto con validaciones previas en modo
+          <em>dry-run</em> antes de tocar nada real.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Memoria viva que no se pierde</h3>
+        <p>
+          Cada incidencia resuelta y cada procedimiento validado pasan a ser lecciones y <em>skills</em> versionadas en Git:
+          lo que aprende una persona o un agente queda disponible para todo el equipo.
+        </p>
+      </div>
+    </div>
+
+    <h2>5. Próxima entrega · Parte 2: nodos del clúster con AWX, Ansible e IA</h2>
+    <p>
+      Los contenedores viajan por GitOps, pero los servidores Linux que sostienen los clústeres también necesitan
+      parcheo del sistema operativo y altas de nuevos workers y masters. En la <strong>Parte 2</strong> veremos cómo
+      operamos esos nodos <strong>sin SSH directo</strong>: playbooks Ansible reutilizables preparados con IA, ejecutados
+      siempre desde <strong>AWX</strong> con la regla <strong>Check → OK humano → Run</strong>, <code>cordon</code> y
+      <code>drain</code> para mover pods sin cortes, y el objetivo de «Piloto Automático» para resolver alertas con plantillas
+      listas sin depender de la IA.
+    </p>
+
+    <div class="callout green">
+      <p>
+        <strong>Lo que nos llevamos de trabajar así:</strong> la inteligencia artificial no sustituye al criterio de Sistemas.
+        Nos quita lo repetitivo, estandariza el día a día y nos permite operar con más calma, velocidad y trazabilidad.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <h3>¿Cómo combináis GitOps e IA en vuestro equipo?</h3>
+      <p>
+        ¿Dejáis que los agentes abran cambios directos o mantenéis el repositorio GitOps en solo lectura para la IA?
+        Seguimos la conversación en LinkedIn.
+      </p>
+      <a class="btn" href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Comentar en LinkedIn</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>JGR Tech Lab</strong> · <a href="../">Volver al índice</a></div>
+      <div>Sin cookies ni rastreadores · GitHub Pages</div>
+    </div>
+  </footer>
+</body>
+</html>
