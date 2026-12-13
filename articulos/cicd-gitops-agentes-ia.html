@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CI/CD GitOps con 7 agentes de IA: del commit al pod en Kubernetes · JGR Tech Lab</title>
-  <meta name="description" content="Cómo operamos varios clústeres Kubernetes RKE2 con 7 agentes especializados en Claude Code, GitHub Actions, Helm, ArgoCD y Vault: la IA propone, la persona aprueba y GitOps ejecuta.">
+  <title>Administración de entornos Kubernetes e IaC con 7 agentes de IA · JGR Tech Lab</title>
+  <meta name="description" content="Cómo administramos entornos Kubernetes RKE2 e Infraestructura como Código (IaC) con 7 agentes especializados en Claude Code, GitHub Actions, Helm, ArgoCD y Vault bajo control humano.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="CI/CD GitOps con 7 agentes de IA: del commit al pod en Kubernetes">
-  <meta property="og:description" content="Tenemos 7 agentes de IA en Sistemas y ninguno puede tocar producción por su cuenta. El flujo paso a paso en 10 etapas: GitHub, GHCR, Helm, Repo GitOps, ArgoCD, Vault, Zabbix y Velero.">
+  <meta property="og:title" content="Administración de entornos Kubernetes e IaC con 7 agentes de IA">
+  <meta property="og:description" content="Tenemos 7 agentes de IA en Sistemas y ninguno puede tocar producción por su cuenta. Cómo administramos entornos Kubernetes RKE2 e IaC en 10 pasos con GitOps, Helm, ArgoCD y Vault.">
   <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/cicd-gitops-agentes-ia.html">
   <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/cicd-gitops-ia-og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,12 +32,13 @@
 
   <main class="wrap article">
     <section class="hero">
-      <span class="kicker">Serie Sistemas con IA · Parte 1 de 2 · CI/CD GitOps</span>
-      <h1>CI/CD <span>GitOps</span> con 7 agentes de IA: del commit al pod en producción</h1>
+      <span class="kicker">Serie Sistemas con IA · Parte 1 de 2 · Kubernetes e IaC</span>
+      <h1>Administración de entornos <span>Kubernetes e IaC</span> con 7 agentes de IA</h1>
       <p class="lead">
         Tenemos 7 agentes de IA en Sistemas y ninguno puede tocar producción por su cuenta.
-        En esta Parte 1 documento paso a paso cómo combinamos Claude Code, GitHub Actions, Helm,
-        ArgoCD, Vault, Zabbix y Velero para desplegar en Kubernetes RKE2 con trazabilidad completa y control humano.
+        En esta Parte 1 documento paso a paso cómo administramos nuestros entornos Kubernetes RKE2
+        e Infraestructura como Código (IaC) combinando Claude Code, GitHub Actions, Helm, ArgoCD,
+        Vault, Zabbix y Velero con trazabilidad completa y control humano.
       </p>
       <div class="meta-row">
         <span>Por Jordi González</span>
@@ -54,7 +55,7 @@
         Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
         <a href="../assets/cicd-gitops-ia-viaje-pod.mp4">cicd-gitops-ia-viaje-pod.mp4</a>.
       </video>
-      <figcaption>Animación (31 s, 1080p): el viaje completo de un contenedor en 10 pasos — del commit en GitHub al pod corriendo en RKE2 con secretos desde Vault, vigilancia y memoria viva en Git.</figcaption>
+      <figcaption>Animación narrada en español (2:07, 1080p): el viaje completo de un contenedor en 10 pasos — del commit en GitHub al pod corriendo en RKE2 con secretos desde Vault, vigilancia y memoria viva en Git.</figcaption>
     </figure>
 
     <h2>1. El problema real: desplegar rápido con un equipo pequeño sin perder el control</h2>
