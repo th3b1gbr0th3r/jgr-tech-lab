@@ -4,12 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IA para modernizar sistemas heredados: Molins × Velorum Labs (Navis) · JGR Tech Lab</title>
-  <meta name="description" content="Cómo en Sistemas de Molins construimos un clúster Kubernetes RKE2 en DMZ para alojar Navis de Velorum Labs: arquitectura híbrida con cifrado extremo a extremo, Entra ID, Azure OpenAI en Azure AI Foundry, ~20 playbooks Ansible en AWX y control humano.">
+  <meta name="description" content="Cómo en Sistemas de Molins construimos un clúster Kubernetes RKE2 on-prem para alojar Navis de Velorum Labs: arquitectura híbrida con cifrado extremo a extremo, Entra ID, Azure OpenAI en Azure AI Foundry, ~20 playbooks Ansible en AWX y control humano.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="IA para modernizar sistemas heredados: Molins × Velorum Labs (Navis)">
   <meta property="og:description" content="Convertir bases de datos Oracle y aplicaciones heredadas en un grafo de conocimiento consultable en lenguaje natural sobre una arquitectura híbrida RKE2 + Azure.">
   <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/kubernetes-rke2-velorum-labs-ai.html">
   <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/molins-velorum-og.png">
+  <meta name="keywords" content="Kubernetes, RKE2, IA, Inteligencia Artificial, DevOps, GitOps, ArgoCD, Azure, Azure OpenAI, Azure AI Foundry, Entra ID, AWX, Ansible, Velorum Labs, Navis, Molins, Modernización, Arquitectura Híbrida">
+  <meta property="article:tag" content="Kubernetes">
+  <meta property="article:tag" content="RKE2">
+  <meta property="article:tag" content="IA">
+  <meta property="article:tag" content="DevOps">
+  <meta property="article:tag" content="GitOps">
+  <meta property="article:tag" content="Azure OpenAI">
+  <meta property="article:tag" content="Velorum Labs">
+  <meta property="article:tag" content="Molins">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
@@ -22,8 +31,9 @@
       </a>
       <nav class="nav">
         <a href="../">Inicio</a>
+        <a href="#video">Vídeo</a>
         <a href="#objetivo">El «para qué»</a>
-        <a href="#recorrido">Arquitectura</a>
+        <a href="#arquitectura">Arquitectura</a>
         <a href="#como-lo-hicimos">Cómo lo hicimos</a>
         <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
       </nav>
@@ -33,7 +43,7 @@
   <main class="wrap article">
     <section class="hero">
       <span class="kicker">Caso real en producción · Sistemas de Molins × Velorum Labs (Navis)</span>
-      <h1>IA para modernizar <span>sistemas heredados</span> sobre Kubernetes RKE2 en DMZ</h1>
+      <h1>IA para modernizar <span>sistemas heredados</span> sobre Kubernetes RKE2</h1>
       <p class="lead">
         En Molins convivimos con bases de datos Oracle y aplicaciones heredadas con años de historia, poca documentación
         y el conocimiento repartido entre pocas personas. Con <strong>Navis</strong> —la plataforma de IA de nuestro
@@ -47,11 +57,31 @@
         <span>·</span>
         <span>Lectura: 5 min</span>
       </div>
+      <div class="pills" style="margin-top: 14px;">
+        <span class="pill">#Kubernetes</span>
+        <span class="pill">#RKE2</span>
+        <span class="pill">#IA</span>
+        <span class="pill">#DevOps</span>
+        <span class="pill">#GitOps</span>
+        <span class="pill">#AzureOpenAI</span>
+        <span class="pill">#ArquitecturaHíbrida</span>
+        <span class="pill">#VelorumLabs</span>
+        <span class="pill">#Molins</span>
+      </div>
     </section>
 
+    <figure class="figure" id="video">
+      <video controls playsinline preload="metadata" poster="../assets/molins-velorum-guia-visual.png" style="max-height: 760px; width: auto; margin: 0 auto; display: block;">
+        <source src="../assets/molins-velorum-arquitectura.mp4" type="video/mp4">
+        Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
+        <a href="../assets/molins-velorum-arquitectura.mp4">molins-velorum-arquitectura.mp4</a>.
+      </video>
+      <figcaption>Vídeo explicativo narrado en español (formato 4:5): recorrido paso a paso por los 5 bloques del diagrama de arquitectura híbrida Molins × Velorum Labs.</figcaption>
+    </figure>
+
     <figure class="figure" id="guia-visual">
-      <img src="../assets/molins-velorum-guia-visual.png" alt="Guía visual de arquitectura híbrida RKE2 en Molins con Navis de Velorum Labs">
-      <figcaption>Guía visual completa (formato 4:5): del objetivo de negocio (Oracle y código heredado → grafo de conocimiento → consultas en lenguaje natural) al recorrido de la petición, los hitos de 2026 y la automatización con control humano.</figcaption>
+      <img src="../assets/molins-velorum-guia-visual.png" alt="Guía visual en 5 pasos de la arquitectura híbrida RKE2 en Molins con Navis de Velorum Labs">
+      <figcaption>Guía visual resumida en 5 pasos (formato 4:5): objetivo, plataforma RKE2 + Navis, identidad e IA en Azure, infraestructura como código e hitos 2026.</figcaption>
     </figure>
 
     <h2 id="objetivo">1. El «para qué»: entender antes de migrar</h2>
@@ -61,7 +91,7 @@
       memoria de quienes conocen esos sistemas— implantamos <strong>Navis</strong> de <strong>Velorum Labs</strong>:
     </p>
     <ul>
-      <li><strong>Conexión controlada al legado:</strong> Navis se conecta a las bases de datos Oracle y a los repositorios de código de las aplicaciones autorizadas.</li>
+      <li><strong>Conexión controlada al legado:</strong> Navis se conecta a las bases de datos Oracle y a los repositorios de código de las aplicaciones autorizadas bajo principio de mínimo privilegio.</li>
       <li><strong>Grafo de conocimiento:</strong> vuelca y relaciona tablas, código fuente y dependencias en una base de datos de grafos.</li>
       <li><strong>Consultas en lenguaje natural:</strong> un modelo de lenguaje permite preguntar qué hace cada parte, qué depende de qué y qué impacto tiene modificarla.</li>
     </ul>
@@ -69,16 +99,17 @@
     <div class="callout">
       <p>
         <strong>Reparto claro con nuestro partner:</strong> Sistemas de Molins construyó y gobierna la plataforma
-        (clúster en DMZ, red, identidad corporativa e IA en Azure); <strong>Velorum Labs</strong> despliega y opera su
-        producto con GitOps. Desde diciembre de 2026 el clúster está en producción y entregado a Velorum.
+        on-prem, la identidad corporativa y la IA en Azure; <strong>Velorum Labs</strong> despliega y opera su producto
+        con GitOps. Desde diciembre de 2026 el clúster está en producción y entregado a Velorum.
       </p>
     </div>
 
-    <h2 id="recorrido">2. La arquitectura: el recorrido de una petición</h2>
+    <h2 id="arquitectura">2. La arquitectura híbrida en 5 piezas</h2>
     <p>
       Es una <strong>arquitectura híbrida</strong> basada en estándares abiertos donde cada pieza la gobierna quien le
-      corresponde: el clúster está en nuestras instalaciones, la DMZ aísla la aplicación, la identidad es corporativa y
-      el modelo de IA se consume como servicio gestionado de Azure.
+      corresponde: el clúster Kubernetes corre en nuestras instalaciones, la identidad es corporativa y el modelo de IA
+      se consume como servicio gestionado de Azure. Por motivos de seguridad omitimos detalles de red perimetral y reglas
+      internas.
     </p>
 
     <div class="table-wrap">
@@ -86,35 +117,35 @@
         <thead>
           <tr>
             <th>Paso</th>
-            <th>Capa</th>
+            <th>Bloque</th>
             <th>Cómo funciona</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>1</strong></td>
-            <td>Entrada desde internet</td>
-            <td>El usuario abre Navis con un nombre DNS público. El firewall perimetral de Molins solo deja pasar <strong>HTTPS</strong> y lo redirige a la <strong>DMZ</strong>, aislada de la red interna.</td>
+            <td>Del legado al grafo con IA</td>
+            <td>Navis ingesta las bases de datos Oracle y repositorios autorizados para construir un grafo de conocimiento consultable en lenguaje natural.</td>
           </tr>
           <tr>
             <td><strong>2</strong></td>
-            <td>Clúster Kubernetes en DMZ</td>
-            <td><strong>MetalLB</strong> ofrece una IP de servicio estable y <strong>HAProxy Ingress</strong> pasa el tráfico cifrado sin descifrarlo (<em>TLS passthrough</em>). La propia aplicación termina TLS con <strong>Let’s Encrypt</strong> y <code>cert-manager</code>: cifrado de extremo a extremo.</td>
+            <td>Clúster Kubernetes RKE2 + Navis</td>
+            <td><strong>RKE2</strong> sobre <strong>Rocky Linux 9</strong>, <strong>Calico</strong> y almacenamiento replicado en <strong>Longhorn</strong>, con cifrado extremo a extremo mediante <strong>MetalLB</strong>, <strong>HAProxy</strong>, <code>cert-manager</code> y <strong>Let’s Encrypt</strong>. Velorum Labs despliega y opera Navis (~16 microservicios, BD relacional, BD de grafos y <strong>Dapr</strong>) con GitOps mediante <strong>ArgoCD</strong>.</td>
           </tr>
           <tr>
             <td><strong>3</strong></td>
-            <td>Identidad con Microsoft Entra ID</td>
-            <td>Inicio de sesión único con cuenta corporativa de Molins, limitado a un grupo de seguridad con altas y bajas gestionadas por Molins. El acceso de administración al clúster utiliza también Entra ID (OIDC).</td>
+            <td>Identidad e IA en Azure</td>
+            <td>Inicio de sesión único corporativo con <strong>Microsoft Entra ID</strong> (limitado a un grupo de seguridad gobernado por Molins, igual que la administración del clúster por OIDC) y <strong>Azure OpenAI</strong> en <strong>Azure AI Foundry</strong> (región <strong>Spain Central</strong>, en nuestra propia suscripción).</td>
           </tr>
           <tr>
             <td><strong>4</strong></td>
-            <td>IA en Azure (SaaS)</td>
-            <td><strong>Azure OpenAI</strong> dentro de <strong>Azure AI Foundry</strong>, en la región <strong>Spain Central</strong>, contratado y gobernado en la propia suscripción de Azure de Molins.</td>
+            <td>Infraestructura como código</td>
+            <td>Unos <strong>20 playbooks Ansible</strong> lanzados desde <strong>AWX</strong> sin acceso SSH directo, <strong>Helm</strong> con versiones fijadas, simulación previa y vuelta atrás automática, y agentes de <strong>Claude</strong> preparando y documentando cada paso mientras una persona decide y ejecuta.</td>
           </tr>
           <tr>
             <td><strong>5</strong></td>
-            <td>Acceso controlado a sistemas heredados</td>
-            <td>Desde la DMZ, Navis solo llega a las bases de datos Oracle y repositorios abiertos expresamente en el firewall, con el mínimo acceso necesario.</td>
+            <td>Hitos 2026 en producción</td>
+            <td><strong>Octubre:</strong> primeros nodos y tres actualizaciones verificadas de Kubernetes. <strong>Noviembre:</strong> Navis instalado y validado. <strong>Diciembre:</strong> paso a producción y entrega del clúster a Velorum Labs.</td>
           </tr>
         </tbody>
       </table>
@@ -126,7 +157,7 @@
         <h3>Plataforma de Molins</h3>
         <p>
           <strong>RKE2</strong> (Kubernetes) sobre <strong>Rocky Linux 9</strong>, <strong>Calico</strong> (red),
-          <strong>MetalLB</strong> (balanceo), <strong>HAProxy Ingress</strong>, <strong>Longhorn</strong> (almacenamiento
+          <strong>MetalLB</strong>, <strong>HAProxy Ingress</strong>, <strong>Longhorn</strong> (almacenamiento
           replicado), <strong>Microsoft Entra ID</strong> (OIDC) y <strong>Azure OpenAI</strong> en Azure AI Foundry.
         </p>
       </div>
@@ -139,13 +170,7 @@
       </div>
     </div>
 
-    <h2 id="como-lo-hicimos">3. Hitos 2026 y cómo lo construimos</h2>
-    <ul>
-      <li><strong>Octubre 2026:</strong> primeros nodos y actualización de Kubernetes encadenando tres versiones, verificadas una a una; a finales de mes, arquitectura cerrada.</li>
-      <li><strong>Mediados de noviembre 2026:</strong> Navis instalado en el clúster.</li>
-      <li><strong>Diciembre 2026:</strong> paso a producción y entrega del clúster a Velorum Labs.</li>
-    </ul>
-
+    <h2 id="como-lo-hicimos">3. Cómo lo construimos: automatización y control humano</h2>
     <div class="grid-2">
       <div class="box">
         <h3>Infraestructura como código sin SSH</h3>
@@ -175,7 +200,7 @@
     <div class="cta-box">
       <h3>¿Cómo afrontáis la modernización de sistemas heredados?</h3>
       <p>
-        Seguimos la conversación en LinkedIn sobre arquitecturas híbridas, Kubernetes en DMZ e IA aplicada a entender
+        Seguimos la conversación en LinkedIn sobre arquitecturas híbridas, Kubernetes on-prem e IA aplicada a entender
         sistemas legacy.
       </p>
       <a class="btn" href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Comentar en LinkedIn</a>
