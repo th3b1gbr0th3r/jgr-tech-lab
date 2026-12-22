@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frente a la oleada de CVEs en Kubernetes (Parte 1): Trivy Operator y Grafana · JGR Tech Lab</title>
+  <meta name="description" content="Iniciativa propia en Sistemas de Molins para hacer frente al auge de CVEs generado por la IA. Parte 1: lo que ya hemos implantado con Trivy Operator acotado en dev, cosign, Vault, red de solo salida y línea base real en Grafana (coste IA = 0).">
+  <meta name="keywords" content="Kubernetes, Trivy, Trivy Operator, DevSecOps, CVE, Ciberseguridad, Seguridad, Prometheus, Grafana, Helm, Cosign, Vault, ExternalSecrets, NetworkPolicy, Molins, IA">
+  <meta property="article:tag" content="Kubernetes">
+  <meta property="article:tag" content="Trivy Operator">
+  <meta property="article:tag" content="DevSecOps">
+  <meta property="article:tag" content="CVE">
+  <meta property="article:tag" content="Grafana">
+  <meta property="article:tag" content="Molins">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Frente a la oleada de CVEs en Kubernetes · Parte 1: Trivy Operator y Grafana">
+  <meta property="og:description" content="Iniciativa propia en Molins ante el auge de CVEs por el uso de la IA: despliegue acotado de Trivy Operator en dev, cosign, Vault, red de solo salida y línea base real en Grafana (coste IA = 0).">
+  <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/kubernetes-trivy-operator-cves-parte-1.html">
+  <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/k8s-trivy-cves-parte-1-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">JGR</span>
+        <span>Tech Lab</span>
+      </a>
+      <nav class="nav">
+        <a href="../">Inicio</a>
+        <a href="#video">Vídeo</a>
+        <a href="#objetivo">El objetivo</a>
+        <a href="#trivy">Trivy Operator</a>
+        <a href="#siguiente-paso">Siguiente paso</a>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <section class="hero">
+      <span class="kicker">Sistemas de Molins · Parte 1 · Trivy Operator + Grafana</span>
+      <h1>Cómo afrontar la <span>oleada de CVEs en Kubernetes</span> empezando por datos reales</h1>
+      <p class="lead">
+        El uso masivo de la inteligencia artificial ha disparado el ritmo al que se genera código y, con ello, la
+        cantidad de nuevos CVEs que aparecen cada semana. Desde <strong>Sistemas de Molins</strong> hemos definido una
+        iniciativa propia para hacer frente a esa escala. En esta <strong>Parte 1</strong> comparto únicamente lo que ya
+        hemos implantado y validado: detección fiable en runtime con <strong>Trivy Operator</strong>, despliegue
+        endurecido y línea base real en <strong>Prometheus + Grafana</strong>, con <strong>coste de IA = 0</strong>.
+      </p>
+      <div class="meta-row">
+        <span>Por Jordi González (SysOps · Sistemas de Molins)</span>
+        <span>·</span>
+        <span>22 dic 2026</span>
+        <span>·</span>
+        <span>Lectura: 4 min</span>
+      </div>
+      <div class="pills" style="margin-top: 14px;">
+        <span class="pill">#DevSecOps</span>
+        <span class="pill">#Kubernetes</span>
+        <span class="pill">#Trivy</span>
+        <span class="pill">#TrivyOperator</span>
+        <span class="pill">#CVE</span>
+        <span class="pill">#Ciberseguridad</span>
+        <span class="pill">#Prometheus</span>
+        <span class="pill">#Grafana</span>
+        <span class="pill">#Molins</span>
+      </div>
+    </section>
+
+    <figure class="figure" id="video">
+      <video controls playsinline preload="metadata" style="max-height: 760px; width: auto; margin: 0 auto; display: block;">
+        <source src="../assets/k8s-trivy-cves-parte-1-es.mp4#t=0.1" type="video/mp4">
+        Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
+        <a href="../assets/k8s-trivy-cves-parte-1-es.mp4">k8s-trivy-cves-parte-1-es.mp4</a>.
+      </video>
+      <figcaption>Vídeo explicativo narrado en español (formato 4:5): cómo en Sistemas de Molins desplegamos Trivy Operator de forma acotada y segura en Kubernetes para construir nuestra línea base de CVEs en Grafana antes de conectar modelos de IA.</figcaption>
+    </figure>
+
+    <h2 id="objetivo">1. El objetivo: luchar contra la deriva de CVEs impulsada por la IA</h2>
+    <p>
+      La IA acelera tanto la velocidad a la que escribimos software como el volumen de vulnerabilidades descubiertas en
+      librerías y sistemas base. Aunque la integración continua bloquee vulnerabilidades conocidas <strong>antes</strong>
+      de construir una imagen de contenedor, el problema real aparece semanas después: una vez desplegado el pod en
+      Kubernetes, esa imagen permanece quieta mientras salen nuevos CVEs cada semana.
+    </p>
+    <p>
+      A eso lo llamamos <strong>deriva en runtime</strong>. Gestionar ese volumen a mano ya no escala. Pero antes de
+      conectar modelos de IA o automatizar Pull Requests, necesitamos responder a tres preguntas con datos reales:
+      qué aplicaciones tienen CVEs activos, qué severidad real presentan y cuál conviene elegir como primer piloto.
+    </p>
+
+    <h2 id="trivy">2. Qué hemos implantado en la Parte 1 (Trivy Operator + Grafana)</h2>
+    <p>
+      Una lección clave de experiencias anteriores: desplegar un escáner sin límites sobre todo un clúster puede
+      disparar el consumo y llenar las copias de seguridad de informes innecesarios. Por eso diseñamos esta instalación
+      con control estricto desde el minuto uno:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Paso</th>
+            <th>Bloque</th>
+            <th>Qué hemos implantado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>Deriva en runtime</td>
+            <td>Foco exclusivo en los contenedores realmente desplegados en Kubernetes, donde las imágenes envejecen tras el build.</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>Ámbito acotado con Helm</td>
+            <td><code>Trivy Operator</code> vigila únicamente el namespace <code>dev</code>, genera solo <code>VulnerabilityReports</code> (<code>CRITICAL</code> y <code>HIGH</code>), con concurrencia baja y un único escaneo cada 24 horas.</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>Seguridad de instalación</td>
+            <td>Imágenes del operador verificadas con <code>cosign</code>, credenciales de registro en solo lectura inyectadas desde <strong>Vault</strong> vía <code>ExternalSecret</code> y <code>NetworkPolicy</code> estricta de solo salida.</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td>Línea base en Grafana</td>
+            <td>Las métricas de <code>Trivy Operator</code> se recogen automáticamente en <strong>Prometheus</strong> y alimentan un panel en <strong>Grafana</strong> con CVEs activos por aplicación y severidad.</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td>Coste IA = 0 y piloto</td>
+            <td>Sin gastar tokens todavía: obtenemos visibilidad fiable para priorizar y elegir con criterio la aplicación piloto de la siguiente fase.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout blue">
+      <p>
+        <strong>Por qué basta un escaneo cada 24 horas:</strong> las bases de datos de CVEs de Trivy se regeneran cada
+        ~6 horas y el cuello de botella real no es detectar al minuto, sino priorizar y aplicar cambios con seguridad.
+        Escanear una vez al día con concurrencia baja protege el rendimiento del clúster y mantiene el ruido bajo control.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>Cadena de suministro y mínimo privilegio</h3>
+        <p>
+          Verificación de firmas con <strong>cosign</strong>, acceso solo lectura a registros de imágenes gestionado por
+          <strong>Vault / External Secrets</strong> y política de red de solo salida restringida a los registros y a la
+          base de datos de vulnerabilidades.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Datos limpios antes de la IA</h3>
+        <p>
+          Con <strong>Prometheus</strong> y <strong>Grafana</strong> medimos la foto real desde el día 1. Así sabemos
+          exactamente cuántos CVEs reales existen y podremos medir el impacto de cualquier automatización posterior.
+        </p>
+      </div>
+    </div>
+
+    <h2 id="siguiente-paso">3. Próximo paso (Parte 2)</h2>
+    <p>
+      Con esta línea base estable y medida en <code>dev</code>, el siguiente paso de la iniciativa será conectar los
+      <code>VulnerabilityReports</code> con automatización e inteligencia artificial para el triaje diario, la
+      deduplicación y propuestas de Pull Request —siempre con aislamiento de permisos y revisión humana antes de
+      fusionar nada.
+    </p>
+
+    <div class="callout green">
+      <p>
+        <strong>Primero medir, después automatizar:</strong> la IA aporta valor real cuando trabaja sobre datos limpios
+        y bien acotados. Empezar por Trivy Operator y Grafana nos da control inmediato con coste cero en modelos.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <h3>¿Cómo afrontáis la oleada de CVEs en contenedores en Kubernetes?</h3>
+      <p>
+        ¿Usáis Trivy Operator en clúster, escaneos programados o solo validación en CI? Seguimos la conversación en
+        LinkedIn.
+      </p>
+      <a class="btn" href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Comentar en LinkedIn</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>JGR Tech Lab</strong> · <a href="../">Volver al índice</a></div>
+      <div>Sin cookies ni rastreadores · GitHub Pages</div>
+    </div>
+  </footer>
+</body>
+</html>
