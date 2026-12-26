@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitorizar Kubernetes con Zabbix Proxy vs Prometheus y Grafana · JGR Tech Lab</title>
+  <meta name="description" content="Por qué en Sistemas de Molins elegimos Zabbix 7.4 con un Zabbix Proxy por clúster Kubernetes en lugar de duplicar plataformas con Prometheus y Grafana: comparativa real, despliegue en 5 minutos con Helm y tuning en producción.">
+  <meta name="keywords" content="Kubernetes, Zabbix, Zabbix 7.4, Zabbix Proxy, Prometheus, Grafana, Thanos, Mimir, Helm, ArgoCD, kube-state-metrics, RKE2, Observabilidad, DevOps, SysOps, Platform Engineering, Molins">
+  <meta property="article:tag" content="Kubernetes">
+  <meta property="article:tag" content="Zabbix">
+  <meta property="article:tag" content="Zabbix Proxy">
+  <meta property="article:tag" content="Prometheus">
+  <meta property="article:tag" content="Grafana">
+  <meta property="article:tag" content="Observabilidad">
+  <meta property="article:tag" content="Molins">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Monitorizar Kubernetes con Zabbix Proxy frente a Prometheus y Grafana: una sola plataforma">
+  <meta property="og:description" content="Multi-clúster nativo sin Thanos ni Mimir, despliegue en 5 minutos con Helm + kube-state-metrics, cero silos en infra híbrida y tuning real para más de 10.000 ítems.">
+  <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/kubernetes-monitorizacion-zabbix-proxy.html">
+  <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/k8s-zabbix-proxy-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">JGR</span>
+        <span>Tech Lab</span>
+      </a>
+      <nav class="nav">
+        <a href="../">Inicio</a>
+        <a href="#video">Vídeo</a>
+        <a href="#comparativa">Zabbix vs Prometheus</a>
+        <a href="#despliegue">Proxy en 5 min</a>
+        <a href="#tuning">Tuning real</a>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <section class="hero">
+      <span class="kicker">Sistemas de Molins · Kubernetes + Zabbix 7.4</span>
+      <h1>Monitorizar <span>Kubernetes con Zabbix</span> en lugar de duplicar con Prometheus y Grafana</h1>
+      <p class="lead">
+        El stack más común en Kubernetes es desplegar <strong>Prometheus + Grafana + Alertmanager</strong> en cada
+        clúster. Pero cuando ya operas servidores, redes, VMware, bases de datos y varios clústeres Kubernetes
+        (RKE2 on-premise y nube) con un equipo pequeño, mantener dos mundos de monitorización multiplica el coste
+        operativo. En <strong>Sistemas de Molins</strong> centralizamos todo en <strong>Zabbix 7.4</strong>
+        desplegando un <strong>Zabbix Proxy</strong> por clúster con <strong>Helm</strong> en 5 minutos.
+      </p>
+      <div class="meta-row">
+        <span>Por Jordi González (SysOps · Sistemas de Molins)</span>
+        <span>·</span>
+        <span>26 dic 2026</span>
+        <span>·</span>
+        <span>Lectura: 5 min</span>
+      </div>
+      <div class="pills" style="margin-top: 14px;">
+        <span class="pill">#Kubernetes</span>
+        <span class="pill">#Zabbix</span>
+        <span class="pill">#ZabbixProxy</span>
+        <span class="pill">#Prometheus</span>
+        <span class="pill">#Grafana</span>
+        <span class="pill">#RKE2</span>
+        <span class="pill">#Helm</span>
+        <span class="pill">#ArgoCD</span>
+        <span class="pill">#Molins</span>
+      </div>
+    </section>
+
+    <figure class="figure" id="video">
+      <video controls playsinline preload="metadata" style="max-height: 760px; width: auto; margin: 0 auto; display: block;">
+        <source src="../assets/k8s-zabbix-proxy-es.mp4#t=0.1" type="video/mp4">
+        Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
+        <a href="../assets/k8s-zabbix-proxy-es.mp4">k8s-zabbix-proxy-es.mp4</a>.
+      </video>
+      <figcaption>Vídeo explicativo narrado en español (formato 4:5): clúster Kubernetes vivo monitorizado con Zabbix Proxy en lugar de duplicar con Prometheus y Grafana, despliegue en 5 minutos con Helm y tuning real en producción.</figcaption>
+    </figure>
+
+    <h2 id="comparativa">1. Zabbix Proxy vs Prometheus + Grafana: qué marca la diferencia de verdad</h2>
+    <p>
+      No se trata de elegir por moda, sino por arquitectura real. Cuando pasas de un solo clúster de laboratorio a
+      operar varios clústeres junto a una infraestructura híbrida corporativa, estas son las diferencias prácticas que
+      nos llevaron a centralizar en <strong>Zabbix</strong>:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Criterio real</th>
+            <th>Prometheus + Grafana por clúster</th>
+            <th>Zabbix 7.4 + 1 Zabbix Proxy por clúster</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Centralización multi-clúster</strong></td>
+            <td>Exige federación, <strong>Thanos</strong>, <strong>Cortex</strong> o <strong>Mimir</strong> más almacenamiento S3/PVC por clúster.</td>
+            <td><strong>Nativa de serie:</strong> un pod ligero <code>zabbix-proxy-sqlite3</code> por clúster reporta al Zabbix Server central sin piezas extra.</td>
+          </tr>
+          <tr>
+            <td><strong>Resiliencia ante cortes de red</strong></td>
+            <td>Depende de la retención local y sincronización de bloques en almacenamiento distribuido.</td>
+            <td><strong>Modo activo + buffer SQLite:</strong> el proxy inicia la salida hacia el server y retiene métricas en local si cae el enlace.</td>
+          </tr>
+          <tr>
+            <td><strong>Huella dentro del clúster</strong></td>
+            <td>Operator + Prometheus TSDB + Alertmanager + Grafana + Node Exporter en cada clúster.</td>
+            <td>Solo <strong>Zabbix Proxy</strong> + <code>kube-state-metrics</code> (sin agente DaemonSet en pods).</td>
+          </tr>
+          <tr>
+            <td><strong>Métricas estándar K8s</strong></td>
+            <td>Consumo nativo de endpoints <code>/metrics</code> con PromQL.</td>
+            <td><strong>También consume formato Prometheus nativamente:</strong> ingiere <code>kube-state-metrics</code> con preprocesado Prometheus y descubrimiento LLD.</td>
+          </tr>
+          <tr>
+            <td><strong>Infraestructura híbrida</strong></td>
+            <td>Necesita exporters externos (<code>snmp_exporter</code>, <code>blackbox_exporter</code>) y alertas separadas.</td>
+            <td><strong>Una sola plataforma:</strong> Kubernetes, nodos RKE2, VMware, red, Oracle/PostgreSQL y URLs en un único mapa de alertas y SLA.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout blue">
+      <p>
+        <strong>Honestidad de ingeniería (cuándo elegir cada uno):</strong> si tu organización es 100 % microservicios
+        cloud-native con alta cardinalidad de contenedores efímeros y necesitas consultas <strong>PromQL</strong>
+        profundas de latencias p99 o métricas de negocio en aplicación, <strong>Prometheus + Grafana</strong> sigue
+        siendo el estándar de facto. Si operas un <strong>entorno híbrido</strong> con un equipo pequeño de Sistemas y
+        ya tienes Zabbix, centralizar Kubernetes con un <strong>Zabbix Proxy por clúster</strong> te ahorra mantener
+        dos plataformas paralelas.
+      </p>
+    </div>
+
+    <h2 id="despliegue">2. Cómo desplegamos Zabbix Proxy en un clúster Kubernetes en 5 minutos</h2>
+    <p>
+      Usamos el chart oficial de Zabbix (<code>zabbix-helm-chrt</code>) en el namespace <code>monitoring</code>
+      gestionado con <strong>ArgoCD</strong>:
+    </p>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>1. Dentro del clúster (Helm + ArgoCD)</h3>
+        <p>
+          Desplegamos <code>zabbix/zabbix-proxy-sqlite3</code> en modo activo (versión fija alineada con Zabbix 7.4),
+          activamos <code>kube-state-metrics</code> y creamos un <code>ServiceAccount</code> + <code>RBAC</code> de
+          solo lectura. Deshabilitamos <code>zabbixAgent</code> en pods para no duplicar carga.
+        </p>
+      </div>
+      <div class="box">
+        <h3>2. En Zabbix Server (2 plantillas oficiales)</h3>
+        <p>
+          Damos de alta el proxy y vinculamos dos hosts con las plantillas <strong>Kubernetes cluster state by HTTP</strong>
+          y <strong>Kubernetes nodes by HTTP</strong>. Con tres macros (<code>{$KUBE.API.URL}</code>,
+          <code>{$KUBE.API.TOKEN}</code> nunca en Git y <code>{$KUBE.STATE.ENDPOINT.NAME}</code>), en 5 minutos entran
+          nodos, pods y despliegues.
+        </p>
+      </div>
+    </div>
+
+    <p>
+      Completamos la visibilidad del clúster en la misma plataforma: <code>zabbix-agent2</code> en los nodos Linux
+      vigilando servicios <code>systemd</code> críticos de RKE2 (<code>rke2-server</code>, <code>rke2-agent</code>,
+      <code>haproxy</code>, <code>keepalived</code>, <code>chronyd</code>, <code>vault-agent</code>,
+      <code>iscsid</code>, <code>minio</code>), un script ligero con <code>zabbix_sender</code> hacia un item Trapper
+      para detectar errores en <code>argocd-image-updater</code> y monitorización de PostgreSQL (StackGres) por ODBC
+      con rol <code>pg_monitor</code> y credenciales en <strong>Vault</strong>.
+    </p>
+
+    <h2 id="tuning">3. Tuning real en producción (más de 10.000 ítems por proxy)</h2>
+    <p>
+      Desplegar el chart por defecto lleva 5 minutos; operarlo estable bajo carga real (>10.000 ítems y ~180 valores
+      por segundo por proxy) requiere cuatro ajustes que validamos en producción:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Parámetro</th>
+            <th>Valor validado</th>
+            <th>Por qué marca la diferencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ZBX_PROXYCONFIGFREQUENCY</code></td>
+            <td><code>300</code> (5 min)</td>
+            <td>Con 10 s sincronizar varios MB de configuración saturaba casi <strong>1 vCPU entera</strong>; subirlo a 300 s bajó la CPU estable a <strong>~24m</strong>.</td>
+          </tr>
+          <tr>
+            <td><code>ZBX_STARTPREPROCESSORS</code></td>
+            <td><code>6</code></td>
+            <td>El default escala a 16 workers; con 3 se acumulaba cola ante payloads grandes de <code>kube-state-metrics</code> (visto con <code>diaginfo=preprocessing</code>). Con 6 workers se drena la cola con memoria controlada.</td>
+          </tr>
+          <tr>
+            <td><code>ZBX_CACHESIZE</code> / <code>HISTORY</code></td>
+            <td><code>128M</code> / <code>64M</code> / <code>16M</code></td>
+            <td>Caché de configuración y buffers de historia/índice en proporción 4:1 para absorber picos sin rebuilds.</td>
+          </tr>
+          <tr>
+            <td><code>resources</code> + versión fija</td>
+            <td>Límites explícitos + <code>7.4.x</code></td>
+            <td>Evita evictions en nodos, garantiza soporte multi-arch (x86/ARM) y cada upgrade pasa primero por <code>helm diff</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout green">
+      <p>
+        <strong>Menos plataformas, más control:</strong> centralizar nuestros clústeres Kubernetes en Zabbix desplegando
+        un Proxy por clúster nos da visibilidad unificada en 5 minutos, cero silos de alertas y una operación mucho más
+        sostenible para el equipo de Sistemas.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <h3>¿Mantenéis Prometheus y Grafana aparte o centralizáis Kubernetes en Zabbix?</h3>
+      <p>
+        ¿Os compensa operar dos stacks de monitorización o preferís una única plataforma para todo? Seguimos el debate
+        técnico en LinkedIn.
+      </p>
+      <a class="btn" href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Comentar en LinkedIn</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>JGR Tech Lab</strong> · <a href="../">Volver al índice</a></div>
+      <div>Sin cookies ni rastreadores · GitHub Pages</div>
+    </div>
+  </footer>
+</body>
+</html>
