@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Monitorizar Kubernetes con Zabbix · JGR Tech Lab</title>
-  <meta name="description" content="Por qué en Sistemas de Molins elegimos Zabbix 7.4 con un Zabbix Proxy por clúster Kubernetes en lugar de duplicar plataformas con Prometheus y Grafana: comparativa real, despliegue en 5 minutos con Helm y tuning en producción.">
+  <meta name="description" content="Por qué en Sistemas de Molins elegimos Zabbix 7.4 con un Zabbix Proxy por clúster Kubernetes en lugar de duplicar plataformas con Prometheus y Grafana: comparativa real, despliegue declarativo con Helm y tuning en producción.">
   <meta name="keywords" content="Kubernetes, Zabbix, Zabbix 7.4, Zabbix Proxy, Prometheus, Grafana, Thanos, Mimir, Helm, ArgoCD, kube-state-metrics, RKE2, Observabilidad, DevOps, SysOps, Platform Engineering, Molins">
   <meta property="article:tag" content="Kubernetes">
   <meta property="article:tag" content="Zabbix">
@@ -15,7 +15,7 @@
   <meta property="article:tag" content="Molins">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Monitorizar Kubernetes con Zabbix">
-  <meta property="og:description" content="Multi-clúster nativo sin Thanos ni Mimir, despliegue en 5 minutos con Helm + kube-state-metrics, cero silos en infra híbrida y tuning real para más de 10.000 ítems.">
+  <meta property="og:description" content="Multi-clúster nativo sin Thanos ni Mimir, despliegue declarativo con Helm + kube-state-metrics, cero silos en infra híbrida y tuning real para más de 10.000 ítems.">
   <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/kubernetes-monitorizacion-zabbix-proxy.html">
   <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/k8s-zabbix-proxy-og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,7 +32,7 @@
         <a href="../">Inicio</a>
         <a href="#video">Vídeo</a>
         <a href="#comparativa">Zabbix vs Prometheus</a>
-        <a href="#despliegue">Proxy en 5 min</a>
+        <a href="#despliegue">Proxy con Helm</a>
         <a href="#tuning">Tuning real</a>
         <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
       </nav>
@@ -48,7 +48,7 @@
         clúster. Pero cuando ya operas servidores, redes, VMware, bases de datos y varios clústeres Kubernetes
         (RKE2 on-premise y nube) con un equipo pequeño, mantener dos mundos de monitorización multiplica el coste
         operativo. En <strong>Sistemas de Molins</strong> centralizamos todo en <strong>Zabbix 7.4</strong>
-        desplegando un <strong>Zabbix Proxy</strong> por clúster con <strong>Helm</strong> en 5 minutos.
+        desplegando un <strong>Zabbix Proxy</strong> por clúster con <strong>Helm</strong> de forma rápida y repetible.
       </p>
       <div class="meta-row">
         <span>Por Jordi González (SysOps · Sistemas de Molins)</span>
@@ -76,7 +76,7 @@
         Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
         <a href="../assets/k8s-zabbix-proxy-es.mp4">k8s-zabbix-proxy-es.mp4</a>.
       </video>
-      <figcaption>Vídeo explicativo narrado en español (formato 4:5) — Centralización de la monitorización: cómo unimos cada nuevo clúster Kubernetes a Zabbix 7.4 con Helm en 5 minutos sin duplicar con Prometheus y Grafana.</figcaption>
+      <figcaption>Vídeo explicativo narrado en español (formato 4:5) — Centralización de la monitorización: cómo unimos cada nuevo clúster Kubernetes a Zabbix 7.4 con Helm sin duplicar con Prometheus y Grafana.</figcaption>
     </figure>
 
     <h2 id="comparativa">1. Zabbix Proxy vs Prometheus + Grafana: qué marca la diferencia de verdad</h2>
@@ -136,7 +136,7 @@
       </p>
     </div>
 
-    <h2 id="despliegue">2. Cómo desplegamos Zabbix Proxy en un clúster Kubernetes en 5 minutos</h2>
+    <h2 id="despliegue">2. Cómo desplegamos Zabbix Proxy en un clúster Kubernetes con Helm</h2>
     <p>
       Usamos el chart oficial de Zabbix (<code>zabbix-helm-chrt</code>) en el namespace <code>monitoring</code>
       gestionado con <strong>ArgoCD</strong>:
@@ -156,8 +156,8 @@
         <p>
           Damos de alta el proxy y vinculamos dos hosts con las plantillas <strong>Kubernetes cluster state by HTTP</strong>
           y <strong>Kubernetes nodes by HTTP</strong>. Con tres macros (<code>{$KUBE.API.URL}</code>,
-          <code>{$KUBE.API.TOKEN}</code> nunca en Git y <code>{$KUBE.STATE.ENDPOINT.NAME}</code>), en 5 minutos entran
-          nodos, pods y despliegues.
+          <code>{$KUBE.API.TOKEN}</code> nunca en Git y <code>{$KUBE.STATE.ENDPOINT.NAME}</code>), el clúster empieza
+          a descubrir nodos, pods y despliegues automáticamente.
         </p>
       </div>
     </div>
@@ -173,7 +173,7 @@
 
     <h2 id="tuning">3. Tuning real en producción (más de 10.000 ítems por proxy)</h2>
     <p>
-      Desplegar el chart por defecto lleva 5 minutos; operarlo estable bajo carga real (>10.000 ítems y ~180 valores
+      Desplegar el chart por defecto es muy rápido; operarlo estable bajo carga real (>10.000 ítems y ~180 valores
       por segundo por proxy) requiere cuatro ajustes que validamos en producción:
     </p>
 
@@ -214,7 +214,7 @@
     <div class="callout green">
       <p>
         <strong>Menos plataformas, más control:</strong> centralizar nuestros clústeres Kubernetes en Zabbix desplegando
-        un Proxy por clúster nos da visibilidad unificada en 5 minutos, cero silos de alertas y una operación mucho más
+        un Proxy por clúster nos da visibilidad unificada desde el primer día, cero silos de alertas y una operación mucho más
         sostenible para el equipo de Sistemas.
       </p>
     </div>
