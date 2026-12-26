@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zabbix 7.4 on-premise, Kubernetes en 5 min, vCenter sin agentes y apps con Claude · JGR Tech Lab</title>
+  <meta name="description" content="Cómo en Sistemas de Molins desplegamos Zabbix 7.4 on-premise, monitorizamos clústeres Kubernetes en 5 minutos con Zabbix Proxy, cubrimos VMs vía API de vCenter sin agentes y mejoramos el servicio con Claude creando un dashboard de SLA, Zabbix Monitor para macOS (sustituyendo a Nagstamon) y una API para agentes de IA de Service Desk.">
+  <meta name="keywords" content="Zabbix, Zabbix 7.4, Zabbix Proxy, Kubernetes, Helm, VMware, vCenter, Observabilidad, SLA, MTTR, FastAPI, Vault, ExternalSecrets, Claude, Zabbix Monitor, macOS, Nagstamon, IA, Service Desk, DevOps, SysOps, Molins">
+  <meta property="article:tag" content="Zabbix">
+  <meta property="article:tag" content="Kubernetes">
+  <meta property="article:tag" content="VMware vCenter">
+  <meta property="article:tag" content="Observabilidad">
+  <meta property="article:tag" content="SLA">
+  <meta property="article:tag" content="FastAPI">
+  <meta property="article:tag" content="Claude">
+  <meta property="article:tag" content="Service Desk IA">
+  <meta property="article:tag" content="Molins">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="De Zabbix 7.4 y Kubernetes en 5 min a herramientas propias con Claude y API para IA">
+  <meta property="og:description" content="Zabbix 7.4 on-premise, clústeres Kubernetes monitorizados en 5 min vía Zabbix Proxy, API de vCenter sin agentes, Dashboard SLA + Zabbix Monitor (macOS) creados con Claude y API para Service Desk IA.">
+  <meta property="og:url" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/articulos/zabbix-vcenter-dashboard-sla-agentes-ia.html">
+  <meta property="og:image" content="https://th3b1gbr0th3r.github.io/jgr-tech-lab/assets/zabbix-vcenter-sla-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">JGR</span>
+        <span>Tech Lab</span>
+      </a>
+      <nav class="nav">
+        <a href="../">Inicio</a>
+        <a href="#video">Vídeo</a>
+        <a href="#arquitectura">Zabbix y K8s</a>
+        <a href="#claude-apps">Apps con Claude</a>
+        <a href="#api-ia">API para IA</a>
+        <a href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <section class="hero">
+      <span class="kicker">Sistemas de Molins · Observabilidad On-Premise + Claude + IA</span>
+      <h1>De <span>Zabbix 7.4 y Kubernetes en 5 min</span> a herramientas propias con Claude y API para IA</h1>
+      <p class="lead">
+        Tener monitorización no sirve de mucho si cuesta demasiado mantenerla, obliga a instalar cientos de agentes o
+        depende de clientes pesados y alertas sin filtrar. Desde <strong>Sistemas de Molins</strong> hemos ordenado
+        nuestra plataforma sobre <strong>Zabbix 7.4 on-premise</strong>, monitorizamos cada clúster
+        <strong>Kubernetes en 5 minutos</strong> mediante <strong>Zabbix Proxy</strong>, cubrimos el parque virtual vía
+        <strong>API de vCenter sin agentes</strong> y utilizamos <strong>Claude</strong> para mejorar el servicio real
+        de infraestructura creando el <strong>Dashboard de SLA</strong>, la app ligera
+        <strong>Zabbix Monitor para macOS</strong> (sustituyendo a <strong>Nagstamon</strong>) y una
+        <strong>API</strong> lista para los <strong>agentes de IA de Service Desk</strong>.
+      </p>
+      <div class="meta-row">
+        <span>Por Jordi González (SysOps · Sistemas de Molins)</span>
+        <span>·</span>
+        <span>26 dic 2026</span>
+        <span>·</span>
+        <span>Lectura: 5 min</span>
+      </div>
+      <div class="pills" style="margin-top: 14px;">
+        <span class="pill">#Zabbix</span>
+        <span class="pill">#Kubernetes</span>
+        <span class="pill">#VMware</span>
+        <span class="pill">#vCenter</span>
+        <span class="pill">#Observabilidad</span>
+        <span class="pill">#SLA</span>
+        <span class="pill">#FastAPI</span>
+        <span class="pill">#Claude</span>
+        <span class="pill">#macOS</span>
+        <span class="pill">#ServiceDesk</span>
+        <span class="pill">#Molins</span>
+      </div>
+    </section>
+
+    <figure class="figure" id="video">
+      <video controls playsinline preload="metadata" style="max-height: 760px; width: auto; margin: 0 auto; display: block;">
+        <source src="../assets/zabbix-vcenter-sla-es.mp4#t=0.1" type="video/mp4">
+        Tu navegador no soporta vídeo HTML5. Puedes verlo directamente en
+        <a href="../assets/zabbix-vcenter-sla-es.mp4">zabbix-vcenter-sla-es.mp4</a>.
+      </video>
+      <figcaption>Vídeo explicativo narrado en español (formato 4:5): Zabbix 7.4 on-premise, clústeres Kubernetes monitorizados en 5 minutos con Zabbix Proxy, API de vCenter sin agentes, filtrado por tags, Dashboard de SLA + Zabbix Monitor (macOS) creados con Claude y API para agentes de IA de Service Desk.</figcaption>
+    </figure>
+
+    <h2 id="arquitectura">1. Zabbix 7.4 on-premise, Kubernetes en 5 minutos y vCenter sin agentes</h2>
+    <p>
+      Para que la observabilidad escale con un equipo pequeño, primero necesitamos una base limpia, repetible y con el
+      mínimo mantenimiento posible en cada nodo:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Paso</th>
+            <th>Bloque</th>
+            <th>Qué hemos implantado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>Zabbix 7.4 on-premise + Kubernetes en 5 min</td>
+            <td>Servidor Zabbix 7.4 + frontend (nginx y php-fpm) en una VM y <strong>MySQL 8.4 LTS</strong> en otra dedicada con disco independiente y upgrades por ventanas. En cada clúster <strong>Kubernetes</strong> desplegamos el chart Helm oficial de <strong>Zabbix Proxy</strong> (<code>zabbix-proxy-sqlite3</code> + <code>kube-state-metrics</code> + RBAC), asociamos las dos plantillas oficiales (<code>Kubernetes cluster state by HTTP</code> y <code>Kubernetes nodes by HTTP</code>) a ese proxy y en <strong>5 minutos</strong> el clúster entero queda monitorizado sin agentes en los pods.</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>Plantilla oficial de vCenter vía API</td>
+            <td>La mayor parte de nuestros servidores son máquinas virtuales sobre VMware. Consultando directamente la <strong>API de vCenter</strong> (por UUID y descubrimiento automático) monitorizamos todo el parque virtual <strong>sin desplegar agentes en cada VM</strong>, ahorrando CPU, RAM y ciclos de parcheo.</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>Filtrado declarativo por tags</td>
+            <td>Dos etiquetas en Zabbix (<code>dashboard=true</code> y <code>dashboard-env</code> por entorno) más filtro exclusivo de severidad <strong>Alta (4)</strong> y <strong>Desastre (5)</strong> convierten miles de eventos en señal crítica sin ruido.</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td>Herramientas propias creadas con Claude</td>
+            <td>Dos aplicaciones ligeras que mejoran directamente el servicio de infraestructura: el <strong>Dashboard web de SLA</strong> (FastAPI + SPA en 4 idiomas, K8s Helm + HPA + Vault) y <strong>Zabbix Monitor para macOS</strong>, sustituyendo a <strong>Nagstamon</strong> como cliente pesado de escritorio.</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td>API lista para agentes de IA</td>
+            <td>Fachada JSON segura sobre Zabbix sin exponerlo directamente: estado en tiempo real e histórico de incidencias protegido por <code>X-API-Key</code>, listo para que los <strong>agentes de IA de Service Desk</strong> comprueben caídas reales al instante.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout blue">
+      <p>
+        <strong>Por qué el binomio Proxy K8s + API de vCenter ahorra tanto tiempo y recursos:</strong> en Kubernetes
+        basta un <code>helm upgrade --install</code> del proxy (alineado con la versión del server y con caché,
+        frecuencia de sync y preprocesadores ajustados) y asociar las plantillas al proxy creado para tener el clúster
+        visible en 5 minutos. Y en VMware, bajar las métricas directamente desde la API de vCenter evita instalar y
+        actualizar cientos de agentes, reservando <code>zabbix-agent2</code> únicamente donde necesitamos telemetría
+        interna de sistema o middleware.
+      </p>
+    </div>
+
+    <p>
+      Sobre la misma base consolidamos también bases de datos Oracle y PostgreSQL vía ODBC, certificados SSL,
+      verificación de backups, comprobación dual front/backend de URLs críticas y más de 300 equipos de red
+      incorporados mediante la API.
+    </p>
+
+    <h2 id="claude-apps">2. Cómo mejoramos el servicio de infraestructura con Claude</h2>
+    <p>
+      En lugar de conformarnos con pantallas técnicas difíciles de leer para negocio o con clientes heredados pesados
+      en el puesto de trabajo, utilizamos <strong>Claude</strong> para construir dos herramientas ligeras exactamente a
+      la medida de nuestra operación diaria, alimentadas siempre por los hosts filtrados mediante
+      <code>dashboard=true</code> y <code>dashboard-env</code>:
+    </p>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>Dashboard de SLA y Tiempo Real</h3>
+        <p>
+          Backend asíncrono en <strong>FastAPI</strong> y frontend SPA corporativo en 4 idiomas desplegado en
+          Kubernetes con Helm, autoescalado HPA y tokens en <strong>Vault</strong> (<code>ExternalSecret</code>).
+          Ofrece tarjetas por entorno con refresco cada 60 s y vista ejecutiva a 7, 30 y 90 días con cumplimiento de
+          <strong>SLA 99,5 %</strong>, <strong>MTTR</strong> medio y mapa de calor diario.
+        </p>
+      </div>
+      <div class="box">
+        <h3>Zabbix Monitor en macOS (adiós a Nagstamon)</h3>
+        <p>
+          En el puesto de Sistemas veníamos utilizando <strong>Nagstamon</strong>, un cliente pesado con dependencias
+          complejas de escritorio. Con <strong>Claude</strong> creamos <strong>Zabbix Monitor</strong>, una aplicación
+          ligera para <strong>macOS</strong> conectada de forma limpia a nuestro Zabbix que sustituye a Nagstamon y nos
+          permite vigilar alertas críticas con menos fricción y mejor experiencia diaria.
+        </p>
+      </div>
+    </div>
+
+    <h2 id="api-ia">3. Una fachada API diseñada también para agentes de IA de Service Desk</h2>
+    <p>
+      Construir el dashboard sobre una API intermedia en FastAPI desacopla por completo a cualquier consumidor respecto
+      al servidor Zabbix y sus credenciales internas, gestionadas siempre desde <strong>Vault</strong>:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Autenticación</th>
+            <th>Qué entrega y quién lo consume</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>GET /api/v1/public/status</code></td>
+            <td>Sin credenciales internas de Zabbix</td>
+            <td>Estado agregado en tiempo real (<code>OK</code> / <code>CRITICAL</code>) por entorno, monitores e incidencias activas de severidad Alta o Desastre.</td>
+          </tr>
+          <tr>
+            <td><code>GET /api/v1/infra/incidents?days=N</code></td>
+            <td><code>X-API-Key</code> gestionada en Vault</td>
+            <td>Histórico de incidencias críticas (1 a 90 días) con entorno, inicio, fin y duración exacta. Alimenta la pestaña de SLA y a los <strong>agentes de IA de Service Desk</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout green">
+      <p>
+        <strong>Mejor servicio de extremo a extremo:</strong> desde levantar la monitorización de un clúster Kubernetes
+        en 5 minutos hasta dar contexto en milisegundos a un agente de IA de Service Desk o sustituir un cliente pesado
+        en macOS por una app ligera creada con Claude. La inteligencia artificial aporta valor real cuando simplifica
+        la operación diaria sobre datos ordenados y verificables.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <h3>¿Ya usáis Claude para crear utilidades internas de observabilidad o sustituir clientes heredados?</h3>
+      <p>
+        ¿Cómo monitorizáis vuestros clústeres Kubernetes y parque VMware? Seguimos la conversación en LinkedIn.
+      </p>
+      <a class="btn" href="https://es.linkedin.com/in/jordi-gonzalez-roig-20236134" target="_blank" rel="noopener">Comentar en LinkedIn</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>JGR Tech Lab</strong> · <a href="../">Volver al índice</a></div>
+      <div>Sin cookies ni rastreadores · GitHub Pages</div>
+    </div>
+  </footer>
+</body>
+</html>
